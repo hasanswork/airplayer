@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:paddingLeft="48dp" android:paddingRight="48dp"
+    android:paddingTop="27dp" android:paddingBottom="20dp">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:gravity="center_vertical" android:orientation="horizontal">
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:text="▶  Air Player" android:textColor="#3DA9FC" android:textSize="24sp" android:textStyle="bold" />
+        <TextView android:id="@+id/path" android:layout_width="0dp" android:layout_height="wrap_content"
+            android:layout_weight="1" android:layout_marginLeft="24dp" android:ellipsize="start"
+            android:singleLine="true" android:textColor="#9AA7B4" android:textSize="15sp" />
+    </LinearLayout>
+    <FrameLayout android:layout_width="match_parent" android:layout_height="0dp"
+        android:layout_weight="1" android:layout_marginTop="12dp">
+        <ListView android:id="@+id/list" android:layout_width="match_parent" android:layout_height="match_parent"
+            android:divider="@null" android:listSelector="@drawable/row_bg" android:drawSelectorOnTop="false"
+            android:scrollbarStyle="outsideOverlay" android:fastScrollEnabled="false" />
+        <TextView android:id="@+id/empty" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_gravity="center" android:textColor="#9AA7B4" android:textSize="17sp" android:visibility="gone" />
+    </FrameLayout>
+</LinearLayout>

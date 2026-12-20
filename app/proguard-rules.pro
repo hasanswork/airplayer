@@ -1,0 +1,4 @@
+-keep class androidx.media3.decoder.ffmpeg.** { *; }
+-keep class androidx.media3.decoder.** { *; }
+-dontwarn org.checkerframework.**
+-dontwarn javax.annotation.**
