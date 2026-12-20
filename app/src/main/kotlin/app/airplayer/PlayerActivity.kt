@@ -601,6 +601,7 @@ class PlayerActivity : Activity(), Player.Listener, AnalyticsListener {
         val pos = player.currentPosition
         if (player.playbackState == Player.STATE_IDLE || player.playbackState == Player.STATE_ENDED) return
         if (d in 1..59_999) return // short clips are not worth resuming
+        if (d <= 0 && pos <= 0) return // nothing loaded yet, or the file could not be opened
         Store.remember(this, u, currentTitle(), pos, d)
     }
 

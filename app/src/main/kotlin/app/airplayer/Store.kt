@@ -7,9 +7,13 @@ import org.json.JSONObject
 
 /** Resume positions, the recently played list and the few settings. */
 object Store {
-    data class Recent(val uri: String, val title: String, val pos: Long, val dur: Long)
+    /** One played file: where it stopped, how long it is and when it was last played. */
+    data class Recent(val uri: String, val title: String, val pos: Long, val dur: Long, val at: Long = 0) {
+        /** Stopped part-way: worth offering under "Continue watching". */
+        val unfinished: Boolean get() = pos >= 30_000 && (dur <= 0 || pos <= dur * 97 / 100)
+    }
 
-    private const val MAX_RECENT = 12
+    private const val MAX_RECENT = 300
 
     fun prefs(c: Context): SharedPreferences = c.getSharedPreferences("airplayer", Context.MODE_PRIVATE)
 
@@ -19,7 +23,7 @@ object Store {
             val a = JSONArray(prefs(c).getString("recent", "[]"))
             for (i in 0 until a.length()) {
                 val o = a.getJSONObject(i)
-                out.add(Recent(o.getString("u"), o.optString("t"), o.optLong("p"), o.optLong("d")))
+                out.add(Recent(o.getString("u"), o.optString("t"), o.optLong("p"), o.optLong("d"), o.optLong("w")))
             }
         } catch (_: Exception) {
         }
@@ -28,7 +32,7 @@ object Store {
 
     private fun save(c: Context, list: List<Recent>) {
         val a = JSONArray()
-        for (r in list) a.put(JSONObject().put("u", r.uri).put("t", r.title).put("p", r.pos).put("d", r.dur))
+        for (r in list) a.put(JSONObject().put("u", r.uri).put("t", r.title).put("p", r.pos).put("d", r.dur).put("w", r.at))
         prefs(c).edit().putString("recent", a.toString()).apply()
     }
 
@@ -36,7 +40,7 @@ object Store {
     fun remember(c: Context, uri: String, title: String, pos: Long, dur: Long) {
         val list = ArrayList(recents(c))
         list.removeAll { it.uri == uri }
-        list.add(0, Recent(uri, title, pos, dur))
+        list.add(0, Recent(uri, title, pos, dur, System.currentTimeMillis()))
         while (list.size > MAX_RECENT) list.removeAt(list.size - 1)
         save(c, list)
     }
@@ -46,12 +50,12 @@ object Store {
         if (list.removeAll { it.uri == uri }) save(c, list)
     }
 
+    fun clear(c: Context) = save(c, emptyList())
+
     /** Position to resume from, or 0 when the file was finished, barely started or never played. */
     fun resumePos(c: Context, uri: String): Long {
         val r = recents(c).firstOrNull { it.uri == uri } ?: return 0
-        if (r.pos < 30_000) return 0
-        if (r.dur > 0 && r.pos > r.dur * 97 / 100) return 0
-        return r.pos
+        return if (r.unfinished) r.pos else 0
     }
 }
 
